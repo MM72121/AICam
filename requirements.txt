@@ -5,3 +5,6 @@ mediapipe>=1.1
 opencv-contrib-python
 numpy
 pynput
+scikit-learn
+pandas
+pyyaml

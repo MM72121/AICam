@@ -24,6 +24,17 @@ def get_screen_size() -> tuple[int, int]:
     return int(bounds.size.width), int(bounds.size.height)
 
 
+def has_accessibility_permission() -> bool:
+    """True if macOS lets this process control the mouse and keyboard.
+
+    Without Accessibility permission for the app Python was launched from
+    (Terminal, PyCharm, VS Code...), macOS silently drops synthetic mouse and
+    key events: no error, the cursor just doesn't move.
+    """
+    from ApplicationServices import AXIsProcessTrusted  # installed with pynput (pyobjc)
+    return bool(AXIsProcessTrusted())
+
+
 class ScreenMapper:
     """Maps a central box of the camera frame onto the full screen.
 
@@ -185,6 +196,10 @@ class MouseDriver:
             self._mouse.release(Button.left)
             self.dragging = False
         self.pressed = pressed
+
+    def scroll(self, steps: int) -> None:
+        """Vertical scroll. Positive = scroll up (content moves down); one step is 10 px on macOS."""
+        self._mouse.scroll(0, steps)
 
     def release(self) -> None:
         """Safety: never leave the button stuck down (hand lost, control off, quit)."""

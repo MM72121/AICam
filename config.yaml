@@ -1,0 +1,53 @@
+# Gesture -> action mapping for main.py. Edit this file and restart main.py;
+# no code changes needed.
+#
+# Actions:
+#   none            do nothing
+#   pointer         mouse mode, same feel as app_mouse.py: the cursor follows your index
+#                   knuckle, and touching thumb tip to index tip clicks (hold and move =
+#                   drag). The pinch is measured from finger distance, not guessed by the
+#                   model, so give point, pinch AND none this action: flicker between them
+#                   then can't freeze the cursor or drop a drag.
+#   scroll          joystick: where your hand is when scrolling starts is neutral; hold it
+#                   above/below that to keep scrolling (further = faster)
+#   toggle_control  turn gesture control on/off (works even while control is OFF)
+#   key             press a key or shortcut, e.g. keys: [cmd, tab]
+#                   names: letters ("a"), or pynput key names: cmd, ctrl, alt, shift,
+#                   tab, space, enter, esc, left, right, up, down, media_play_pause,
+#                   media_next, media_previous, media_volume_up, media_volume_down ...
+#
+# One-shot actions (toggle_control, key) fire once per hold, only after the hand
+# has been still for `still_time` seconds, then wait `cooldown` seconds before
+# they can fire again.
+#
+# Optional per gesture: min_confidence (0-1). Below it, a prediction counts as
+# "none". Set it higher for gestures that switch modes, so a wobbly prediction
+# doesn't knock you out of mouse mode.
+
+timing:
+  min_confidence: 0.5   # default: predictions less sure than this count as "none"
+  hold_frames: 6        # a mode must be seen this many frames in a row (~0.2 s)
+  still_time: 0.4       # seconds the hand must be still before a one-shot action fires
+  still_speed: 0.4      # "still" = wrist moving slower than this (frame widths per second)
+  scroll_speed: 400     # scroll steps per second per frame-height past the neutral zone; negative flips direction
+  scroll_deadzone: 0.04 # neutral zone: hand within this fraction of the frame height = no scroll
+
+gestures:
+  point:       {action: pointer}
+  pinch:       {action: pointer}
+  none:        {action: pointer}   # a relaxed hand still moves the cursor, like app_mouse.py
+  two_fingers: {action: scroll, min_confidence: 0.7}
+  fist:        {action: none, min_confidence: 0.8}   # disabled for testing; restore with: {action: toggle_control, cooldown: 1.5, min_confidence: 0.8}
+  open_palm:   {action: key, keys: [media_play_pause], cooldown: 1.5}   # flat hand, fingers together, palm to camera (measured in main.py, not by the model)
+
+# A swipe = a fast left/right sweep of the wrist.
+swipes:
+  enabled: true
+  allowed_during: [open_palm]        # gestures a swipe may happen in (not pointer/scroll ones,
+                                     # which already move the hand)
+  min_speed: 1.2                     # frame widths per second
+  min_distance: 0.2                  # fraction of the frame width the wrist must travel
+  cooldown: 1.0                      # seconds; also stops the return motion counting as a swipe
+  # macOS: Ctrl+arrows switch desktops (Spaces). For browser tabs use [ctrl, tab] / [ctrl, shift, tab].
+  swipe_left:  {action: key, keys: [ctrl, left]}
+  swipe_right: {action: key, keys: [ctrl, right]}

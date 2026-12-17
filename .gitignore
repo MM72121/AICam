@@ -6,3 +6,4 @@ models/*.part
 data/
 .idea/
 .DS_Store
+models/*.joblib

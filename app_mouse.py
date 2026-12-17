@@ -19,7 +19,8 @@ import cv2
 from gesture.camera import open_camera
 from gesture.drawing import draw_hand, draw_text, to_pixels
 from gesture.fps import FPSCounter
-from gesture.mouse import MouseDriver, PinchDetector, ScreenMapper, Smoother, get_screen_size
+from gesture.mouse import (MouseDriver, PinchDetector, ScreenMapper, Smoother, get_screen_size,
+                           has_accessibility_permission)
 from gesture.tracking import INDEX_MCP, INDEX_TIP, THUMB_TIP, HandTracker
 
 WINDOW = "Mouse Control (c = toggle, q = quit)"
@@ -44,6 +45,11 @@ def main() -> int:
         print(exc, file=sys.stderr)
         return 1
 
+    if not has_accessibility_permission():
+        print("\n*** macOS is blocking mouse/keyboard control. ***\n"
+              "Give the app you ran this from (Terminal, PyCharm, VS Code...) Accessibility permission:\n"
+              "System Settings > Privacy & Security > Accessibility, turn it on, then quit and reopen that app.\n",
+              file=sys.stderr)
     screen_w, screen_h = get_screen_size()
     mapper = ScreenMapper(screen_w, screen_h, REGION)
     smoother = Smoother(SMOOTHING_ALPHA)
